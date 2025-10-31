@@ -1,0 +1,18 @@
+﻿@page "/"
+
+<h1>Welcome to EventEase</h1>
+<p>Streamline event registration and attendance tracking easily.</p>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <EventCard @bind-EventModel="currentEvent" />
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/register" class="btn btn-primary">Register for the Event</a>
+</div>
+
+@code {
+    private EventCard.EventCardModel currentEvent = new();
+}

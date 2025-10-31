@@ -1,0 +1,116 @@
+@using System.ComponentModel.DataAnnotations
+
+<div class="card mb-3" style="max-width: 500px;">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Event Card</h5>
+    </div>
+    <div class="card-body">
+        <EditForm Model="@EventModel">
+            <DataAnnotationsValidator />
+            <div class="form-group mb-3">
+                <label class="form-label">Event Name:</label>
+                <InputText Value="@EventModel.Name" ValueChanged="@OnNameChanged" class="form-control" />
+                <ValidationMessage For="@(() => EventModel.Name)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Description:</label>
+                <InputTextArea Value="@EventModel.Description" ValueChanged="@OnDescriptionChanged" class="form-control" rows="3" />
+                <ValidationMessage For="@(() => EventModel.Description)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Date:</label>
+                <InputDate Value="@EventModel.Date" ValueChanged="@(new EventCallback<DateTime?>(this, OnDateChanged))" class="form-control" />
+                <ValidationMessage For="@(() => EventModel.Date)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Location:</label>
+                <InputText Value="@EventModel.Location" ValueChanged="@OnLocationChanged" class="form-control" />
+                <ValidationMessage For="@(() => EventModel.Location)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Capacity:</label>
+                <InputNumber Value="@EventModel.Capacity" ValueChanged="@(new EventCallback<int?>(this, OnCapacityChanged))" class="form-control" />
+                <ValidationMessage For="@(() => EventModel.Capacity)" />
+            </div>
+        </EditForm>
+
+        <div class="mt-3">
+            <p class="text-muted"><strong>Preview:</strong></p>
+            <div class="border p-3 rounded">
+                <h6>@EventModel.Name</h6>
+                <p class="small">@EventModel.Description</p>
+                <p class="small mb-1"><strong>Date:</strong> @EventModel.Date?.ToString("MM/dd/yyyy")</p>
+                <p class="small mb-1"><strong>Location:</strong> @EventModel.Location</p>
+                <p class="small mb-0"><strong>Capacity:</strong> @EventModel.Capacity attendees</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCardModel EventModel { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<EventCardModel> EventModelChanged { get; set; }
+
+    private async Task OnFieldChanged()
+    {
+        await EventModelChanged.InvokeAsync(EventModel);
+    }
+
+    private async Task OnNameChanged(string value)
+    {
+        EventModel.Name = value;
+        await OnFieldChanged();
+    }
+
+    private async Task OnDescriptionChanged(string value)
+    {
+        EventModel.Description = value;
+        await OnFieldChanged();
+    }
+
+    private async Task OnDateChanged(DateTime? value)
+    {
+        EventModel.Date = value;
+        await OnFieldChanged();
+    }
+
+    private async Task OnLocationChanged(string value)
+    {
+        EventModel.Location = value;
+        await OnFieldChanged();
+    }
+
+    private async Task OnCapacityChanged(int? value)
+    {
+        EventModel.Capacity = value;
+        await OnFieldChanged();
+    }
+
+    public class EventCardModel
+    {
+        [Required(ErrorMessage = "Event name is required")]
+        [StringLength(100, ErrorMessage = "Event name cannot exceed 100 characters")]
+        public string Name { get; set; } = string.Empty;
+
+        [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters")]
+        public string Description { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Date is required")]
+        public DateTime? Date { get; set; } = DateTime.Today;
+
+        [Required(ErrorMessage = "Location is required")]
+        public string Location { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Capacity is required")]
+        [Range(1, 10000, ErrorMessage = "Capacity must be between 1 and 10,000")]
+        public int? Capacity { get; set; } = 100;
+    }
+}
+

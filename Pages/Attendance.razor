@@ -1,0 +1,35 @@
+﻿@page "/attendance"
+@using EventEase.Services
+@inject UserSessionService SessionService
+@inject NavigationManager Navigation
+
+@if (!SessionService.IsActive)
+{
+    <p>Your session has expired. Please <a href="/register">register again</a>.</p>
+}
+else
+{
+    <h3>Welcome, @SessionService.CurrentUser?.Name!</h3>
+    <p>Email: @SessionService.CurrentUser?.Email</p>
+
+    <button class="btn btn-primary" @onclick="MarkAttendance">Mark Attendance</button>
+
+    <p>Attendance Count: @attendanceCount</p>
+
+    <button class="btn btn-danger" @onclick="Logout">End Session</button>
+}
+
+@code {
+    private int attendanceCount = 0;
+
+    private void MarkAttendance()
+    {
+        attendanceCount++;
+    }
+
+    private void Logout()
+    {
+        SessionService.EndSession();
+        Navigation.NavigateTo("/");
+    }
+}
